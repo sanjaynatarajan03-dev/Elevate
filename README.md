@@ -62,11 +62,17 @@ Elevate unifies academic tracking and daily lifestyle habits into a clean, minim
 
 ## 4. Screenshots
 
-> _Screenshots will be added here after capturing final Android release previews._
+| Dashboard | Attendance |
+| :---: | :---: |
+| ![Dashboard](assets/screenshots/s1.jpeg) | ![Attendance](assets/screenshots/s2.jpeg) |
 
-| Dashboard | Timetable | Attendance | Profile |
-| :---: | :---: | :---: | :---: |
-| _Placeholder_ | _Placeholder_ | _Placeholder_ | _Placeholder_ |
+| Timetable | Deadlines |
+| :---: | :---: |
+| ![Timetable](assets/screenshots/s3.jpeg) | ![Deadlines](assets/screenshots/s4.jpeg) |
+
+| Progress | Profile |
+| :---: | :---: |
+| ![Progress](assets/screenshots/s5.jpeg) | ![Profile](assets/screenshots/s6.jpeg) |
 
 ---
 
