@@ -31,7 +31,9 @@ yarn-error.*
 *.pem
 
 # local env files
-.env*.local
+.env
+.env.*
+!.env.example
 
 # typescript
 *.tsbuildinfo
@@ -39,3 +41,25 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Secrets and credentials
+.env.local
+.env.development
+.env.production
+.env.test
+*.keystore
+*.asc
+credentials.json
+secrets/
+supabase/.temp/
+
+# Build outputs
+*.apk
+*.aab
+*.ipa
+
+# Logs and temporary files
+*.log
+npm-cache/
+.agents/
+skills-lock.json
