@@ -10,79 +10,62 @@ import {
 } from 'react-native';
 import { PrimaryButton, SecondaryButton } from '@/components/ui';
 import { radius, spacing, typography, useTheme } from '@/theme';
-import { SpecialClass, Subject } from '@/types/attendance';
-import { formatDateKey } from '@/utils/attendanceCalculations';
-import { isValidDateKey } from '@/utils/deadlineUtils';
+import { Subject } from '@/types/attendance';
 
 export interface SpecialClassModalProps {
   visible: boolean;
   subjects: Subject[];
-  periodCount: number;
-  editingSpecialClass?: SpecialClass | null;
   onClose: () => void;
-  onSave: (sc: Omit<SpecialClass, 'id'>, editingId?: string) => { ok: boolean; error?: string };
+  onSave: (subjectId: string, count: number) => Promise<{ ok: boolean; error?: string }>;
 }
 
 export function SpecialClassModal({
   visible,
   subjects,
-  periodCount,
-  editingSpecialClass,
   onClose,
   onSave,
 }: SpecialClassModalProps) {
   const { colors } = useTheme();
-  const [classDate, setClassDate] = useState(formatDateKey(new Date()));
-  const [periodNumber, setPeriodNumber] = useState(1);
   const [subjectId, setSubjectId] = useState<string>(subjects[0]?.id ?? '');
-  const [startTime, setStartTime] = useState('09:00');
-  const [endTime, setEndTime] = useState('09:50');
-  const [classroom, setClassroom] = useState('');
+  const [countInput, setCountInput] = useState('1');
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (visible) {
-      if (editingSpecialClass) {
-        setClassDate(editingSpecialClass.classDate);
-        setPeriodNumber(editingSpecialClass.periodNumber);
-        setSubjectId(editingSpecialClass.subjectId ?? '');
-        setStartTime(editingSpecialClass.startTime);
-        setEndTime(editingSpecialClass.endTime);
-        setClassroom(editingSpecialClass.classroom ?? '');
-      } else {
-        setClassDate(formatDateKey(new Date()));
-        setPeriodNumber(1);
-        setSubjectId(subjects[0]?.id ?? '');
-        setStartTime('09:00');
-        setEndTime('09:50');
-        setClassroom('');
-      }
+      setSubjectId(subjects[0]?.id ?? '');
+      setCountInput('1');
+      setSubmitting(false);
       setError(null);
     }
-  }, [visible, subjects, editingSpecialClass]);
+  }, [visible, subjects]);
 
-  const handleSave = () => {
-    if (!isValidDateKey(classDate.trim())) {
-      setError('Enter a valid date in YYYY-MM-DD format.');
+  const handleSave = async () => {
+    if (submitting) return;
+    if (!subjectId) {
+      setError('Please select a subject.');
       return;
     }
-    if (startTime >= endTime) {
-      setError('End time must be after start time.');
+
+    const trimmed = countInput.trim();
+    if (!/^\d+$/.test(trimmed)) {
+      setError('Enter a valid positive whole number.');
       return;
     }
-    const result = onSave(
-      {
-        classDate: classDate.trim(),
-        periodNumber,
-        subjectId: subjectId || null,
-        startTime: startTime.trim(),
-        endTime: endTime.trim(),
-        classroom: classroom.trim() || undefined,
-      },
-      editingSpecialClass?.id
-    );
+
+    const parsed = Number.parseInt(trimmed, 10);
+    if (!Number.isInteger(parsed) || parsed <= 0) {
+      setError('Number of additional classes must be at least 1.');
+      return;
+    }
+
+    setSubmitting(true);
+    setError(null);
+    const result = await onSave(subjectId, parsed);
+    setSubmitting(false);
+
     if (!result.ok) {
-      setError(result.error ?? 'Could not add special class.');
+      setError(result.error ?? 'Could not add additional classes.');
       return;
     }
     onClose();
@@ -98,49 +81,11 @@ export function SpecialClassModal({
           ]}
         >
           <Text style={[styles.heading, { color: colors.text }]}>
-            {editingSpecialClass ? 'Edit Special Class' : 'Add Saturday / Special Class'}
+            Add Additional Class
           </Text>
 
           <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.form}>
-            <Text style={[styles.label, { color: colors.textMuted }]}>Date (YYYY-MM-DD)</Text>
-            <TextInput
-              value={classDate}
-              onChangeText={setClassDate}
-              placeholder="YYYY-MM-DD"
-              placeholderTextColor={colors.textMuted}
-              style={[
-                styles.input,
-                { color: colors.text, backgroundColor: colors.background, borderColor: colors.border },
-              ]}
-            />
-
-            <Text style={[styles.label, { color: colors.textMuted }]}>Period</Text>
-            <View style={styles.chipRow}>
-              {Array.from({ length: periodCount }, (_, i) => i + 1).map((num) => (
-                <Pressable
-                  key={num}
-                  onPress={() => setPeriodNumber(num)}
-                  style={[
-                    styles.chip,
-                    {
-                      backgroundColor: periodNumber === num ? colors.primarySoft : colors.background,
-                      borderColor: periodNumber === num ? colors.primary : colors.border,
-                    },
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.chipText,
-                      { color: periodNumber === num ? colors.primary : colors.textMuted },
-                    ]}
-                  >
-                    P{num}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-
-            <Text style={[styles.label, { color: colors.textMuted }]}>Subject</Text>
+            <Text style={[styles.label, { color: colors.textMuted }]}>Select Subject</Text>
             <View style={styles.subjectList}>
               {subjects.map((sub) => (
                 <Pressable
@@ -166,36 +111,14 @@ export function SpecialClassModal({
               ))}
             </View>
 
-            <View style={styles.row}>
-              <View style={styles.half}>
-                <Text style={[styles.label, { color: colors.textMuted }]}>Start (HH:MM)</Text>
-                <TextInput
-                  value={startTime}
-                  onChangeText={setStartTime}
-                  style={[
-                    styles.input,
-                    { color: colors.text, backgroundColor: colors.background, borderColor: colors.border },
-                  ]}
-                />
-              </View>
-              <View style={styles.half}>
-                <Text style={[styles.label, { color: colors.textMuted }]}>End (HH:MM)</Text>
-                <TextInput
-                  value={endTime}
-                  onChangeText={setEndTime}
-                  style={[
-                    styles.input,
-                    { color: colors.text, backgroundColor: colors.background, borderColor: colors.border },
-                  ]}
-                />
-              </View>
-            </View>
-
-            <Text style={[styles.label, { color: colors.textMuted }]}>Classroom (Optional)</Text>
+            <Text style={[styles.label, { color: colors.textMuted }]}>
+              Number of Additional Classes
+            </Text>
             <TextInput
-              value={classroom}
-              onChangeText={setClassroom}
-              placeholder="e.g., Room B-204"
+              value={countInput}
+              onChangeText={setCountInput}
+              keyboardType="number-pad"
+              placeholder="e.g. 1"
               placeholderTextColor={colors.textMuted}
               style={[
                 styles.input,
@@ -208,9 +131,19 @@ export function SpecialClassModal({
             ) : null}
           </ScrollView>
 
-          <View style={styles.footer}>
-            <SecondaryButton title="Cancel" onPress={onClose} style={styles.footerBtn} />
-            <PrimaryButton title="Add" onPress={handleSave} style={styles.footerBtn} />
+          <View style={styles.actions}>
+            <SecondaryButton
+              title="Cancel"
+              onPress={onClose}
+              style={styles.actionBtn}
+              disabled={submitting}
+            />
+            <PrimaryButton
+              title={submitting ? 'Adding...' : 'Add'}
+              onPress={handleSave}
+              style={styles.actionBtn}
+              disabled={submitting}
+            />
           </View>
         </View>
       </View>
@@ -221,15 +154,15 @@ export function SpecialClassModal({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.5)',
+    backgroundColor: 'rgba(0,0,0,0.5)',
     justifyContent: 'flex-end',
   },
   sheet: {
     borderTopLeftRadius: radius.xl,
     borderTopRightRadius: radius.xl,
-    borderWidth: 1,
-    padding: spacing.xl,
-    maxHeight: '88%',
+    borderTopWidth: 1,
+    padding: spacing.lg,
+    maxHeight: '85%',
     gap: spacing.md,
   },
   heading: {
@@ -238,34 +171,12 @@ const styles = StyleSheet.create({
   },
   form: {
     gap: spacing.sm,
-    paddingBottom: spacing.md,
+    paddingBottom: spacing.sm,
   },
   label: {
     fontSize: typography.size.xs,
     fontWeight: typography.weight.semibold,
     marginTop: spacing.xs,
-  },
-  input: {
-    borderWidth: 1,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    fontSize: typography.size.sm,
-  },
-  chipRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.xs,
-  },
-  chip: {
-    borderWidth: 1,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs + 2,
-  },
-  chipText: {
-    fontSize: typography.size.xs,
-    fontWeight: typography.weight.semibold,
   },
   subjectList: {
     gap: spacing.xs,
@@ -280,21 +191,22 @@ const styles = StyleSheet.create({
     fontSize: typography.size.sm,
     fontWeight: typography.weight.medium,
   },
-  row: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-  },
-  half: {
-    flex: 1,
+  input: {
+    borderWidth: 1,
+    borderRadius: radius.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    fontSize: typography.size.sm,
   },
   errorText: {
     fontSize: typography.size.xs,
+    fontWeight: typography.weight.medium,
   },
-  footer: {
+  actions: {
     flexDirection: 'row',
     gap: spacing.sm,
   },
-  footerBtn: {
+  actionBtn: {
     flex: 1,
   },
 });

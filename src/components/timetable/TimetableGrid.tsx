@@ -12,16 +12,13 @@ import {
 } from '@/types/attendance';
 import {
   ALL_WEEKDAYS,
-  getPeriodNumbersForConfig,
-  getPeriodTimeRange,
+  PERIOD_NUMBERS,
   WEEKDAYS,
 } from '@/utils/attendanceCalculations';
-import { TimetableConfig } from '@/types/attendance';
 
 export interface TimetableGridProps {
   subjects: Subject[];
   slots: WeeklyTimetableSlot[];
-  config: TimetableConfig;
   onAddPeriod: (weekday: Weekday, periodNumber: PeriodNumber) => void;
   onEditPeriod: (slot: WeeklyTimetableSlot) => void;
   onDeletePeriod: (slotId: string) => void;
@@ -31,7 +28,6 @@ export interface TimetableGridProps {
 export function TimetableGrid({
   subjects,
   slots,
-  config,
   onAddPeriod,
   onEditPeriod,
   onDeletePeriod,
@@ -41,7 +37,7 @@ export function TimetableGrid({
   const [selectedDay, setSelectedDay] = useState<Weekday>('Mon');
 
   const activeWeekdays = ALL_WEEKDAYS;
-  const periodNumbers = getPeriodNumbersForConfig(config.periodCount);
+  const periodNumbers = PERIOD_NUMBERS;
   const daySlots = slots.filter((s) => s.weekday === selectedDay);
 
   const confirmDelete = (slot: WeeklyTimetableSlot, subjectName: string) => {
@@ -149,9 +145,6 @@ export function TimetableGrid({
               <View style={[styles.periodCol, { borderRightColor: colors.border }]}>
                 <Text style={[styles.periodLabel, { color: colors.text }]}>
                   P{periodNumber}
-                </Text>
-                <Text style={[styles.timeLabel, { color: colors.textMuted }]}>
-                  {getPeriodTimeRange(periodNumber, config).split(' - ')[0]}
                 </Text>
               </View>
 

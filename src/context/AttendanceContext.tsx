@@ -69,7 +69,7 @@ interface AttendanceContextValue {
     status: AttendanceStatus;
     isExtraClass?: boolean;
     specialClassId?: string;
-  }) => void;
+  }) => Promise<{ ok: boolean; error?: string }>;
   updateTimetableConfig: (next: TimetableConfig) => void;
   saveSaturdayDecision: (
     saturdayDate: string,
@@ -80,6 +80,10 @@ interface AttendanceContextValue {
   addSpecialClass: (sc: Omit<SpecialClass, 'id'>) => { ok: boolean; error?: string };
   updateSpecialClass: (sc: SpecialClass) => { ok: boolean; error?: string };
   deleteSpecialClass: (id: string) => void;
+  addAdditionalClasses: (
+    subjectId: string,
+    count: number
+  ) => Promise<{ ok: boolean; error?: string }>;
   updateSubjectInitialAttendance: (
     subjectId: string,
     initialAttended: number,
@@ -168,7 +172,7 @@ export function AttendanceProvider({ children }: { children: React.ReactNode }) 
     [subjects, attendanceRecords, targetPercentage]
   );
 
-  const markAttendance: AttendanceContextValue['markAttendance'] = ({
+  const markAttendance: AttendanceContextValue['markAttendance'] = async ({
     date,
     slotId,
     subjectId,
@@ -177,24 +181,30 @@ export function AttendanceProvider({ children }: { children: React.ReactNode }) 
     isExtraClass = false,
     specialClassId,
   }) => {
+    let previousRecords: AttendanceRecord[] = [];
+
     setAttendanceRecords((prev) => {
+      previousRecords = prev;
       const existingIndex = prev.findIndex(
-        (r) => r.date === date && r.slotId === slotId
+        (r) => r.date === date && r.periodNumber === periodNumber
       );
 
       if (existingIndex >= 0) {
         const updated = [...prev];
         updated[existingIndex] = {
           ...updated[existingIndex],
+          slotId,
           status,
           subjectId,
           periodNumber,
+          isExtraClass,
+          specialClassId,
         };
         return updated;
       }
 
       const newRecord: AttendanceRecord = {
-        id: `rec-${date}-${slotId}-${Date.now()}`,
+        id: `rec-${date}-p${periodNumber}-${Date.now()}`,
         date,
         slotId,
         subjectId,
@@ -207,14 +217,54 @@ export function AttendanceProvider({ children }: { children: React.ReactNode }) 
     });
 
     if (isConfigured && user) {
-      upsertAttendanceRecord(user.id, {
+      const res = await upsertAttendanceRecord(user.id, {
         date,
         subjectId,
         periodNumber,
         status,
         specialClassId,
       });
+      if (res.error) {
+        setAttendanceRecords(previousRecords);
+        return { ok: false, error: res.error };
+      }
     }
+
+    return { ok: true };
+  };
+
+  const addAdditionalClasses: AttendanceContextValue['addAdditionalClasses'] = async (
+    subjectId,
+    count
+  ) => {
+    if (!Number.isInteger(count) || count <= 0) {
+      return { ok: false, error: 'Enter a valid positive whole number of classes.' };
+    }
+
+    const target = subjects.find((s) => s.id === subjectId);
+    if (!target) {
+      return { ok: false, error: 'Selected subject not found.' };
+    }
+
+    const nextConducted = target.initialConducted + count;
+    const nextAttended = target.initialAttended + count;
+
+    if (isConfigured && user) {
+      const res = await upsertSubjectInitials(user.id, subjectId, nextAttended, nextConducted);
+      if (res.error) {
+        return { ok: false, error: res.error };
+      }
+    }
+
+    setSubjects((prev) =>
+      prev.map((s) =>
+        s.id === subjectId
+          ? { ...s, initialAttended: nextAttended, initialConducted: nextConducted }
+          : s
+      )
+    );
+
+    return { ok: true };
   };
 
   const updateSubjectInitialAttendance = (
@@ -432,7 +482,19 @@ export function AttendanceProvider({ children }: { children: React.ReactNode }) 
     if (duplicate) {
       return {
         ok: false,
-        error: `A special class already exists on ${sc.classDate} for P${sc.periodNumber}.`,
+        error: `An additional class already exists on ${sc.classDate} for P${sc.periodNumber}.`,
+      };
+    }
+
+    const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
+    const weekday = dayNames[new Date(`${sc.classDate}T00:00:00`).getDay()];
+    const regularConflict = timetableSlots.some(
+      (slot) => slot.weekday === weekday && slot.periodNumber === sc.periodNumber
+    );
+    if (regularConflict) {
+      return {
+        ok: false,
+        error: `A regular class is already scheduled for P${sc.periodNumber} on ${weekday}. Mark that class directly instead.`,
       };
     }
 
@@ -524,6 +586,7 @@ export function AttendanceProvider({ children }: { children: React.ReactNode }) 
         copyWeekdayToSaturday,
         addSpecialClass,
         updateSpecialClass,
+        addAdditionalClasses,
         deleteSpecialClass,
         updateSubjectInitialAttendance,
         addTimetableSlot,

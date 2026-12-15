@@ -5,7 +5,7 @@ import { SubjectAttendanceCard } from '@/components/attendance/SubjectAttendance
 import { AttendanceHistorySection } from '@/components/attendance/AttendanceHistorySection';
 import { TimetableGrid } from '@/components/timetable/TimetableGrid';
 import { TimetableSlotModal } from '@/components/timetable/TimetableSlotModal';
-import { TimetableSettingsModal } from '@/components/timetable/TimetableSettingsModal';
+import { SpecialClassModal } from '@/components/timetable/SpecialClassModal';
 import { useAttendance } from '@/context/AttendanceContext';
 import { radius, spacing, typography, useTheme } from '@/theme';
 import { PeriodNumber, Weekday, WeeklyTimetableSlot } from '@/types/attendance';
@@ -18,17 +18,15 @@ export default function AttendanceScreen() {
     subjects,
     timetableSlots,
     attendanceRecords,
-    timetableConfig,
     specialClasses,
     targetPercentage,
     overallStats,
     subjectStats,
     markAttendance,
-    updateSubjectInitialAttendance,
     addTimetableSlot,
     updateTimetableSlot,
     deleteTimetableSlot,
-    updateTimetableConfig,
+    addAdditionalClasses,
     copyWeekdayToSaturday,
     saturdayDecisions,
     saveSaturdayDecision,
@@ -36,9 +34,8 @@ export default function AttendanceScreen() {
 
   const [segment, setSegment] = useState<Segment>('attendance');
   const [modalVisible, setModalVisible] = useState(false);
-  const [settingsVisible, setSettingsVisible] = useState(false);
   const [specialVisible, setSpecialVisible] = useState(false);
-  const [editingSpecial, setEditingSpecial] = useState<import('@/types/attendance').SpecialClass | null>(null);
+  const [additionalSuccessMessage, setAdditionalSuccessMessage] = useState<string | null>(null);
   const [modalWeekday, setModalWeekday] = useState<Weekday>('Mon');
   const [modalPeriod, setModalPeriod] = useState<PeriodNumber>(1);
   const [editingSlot, setEditingSlot] = useState<WeeklyTimetableSlot | null>(null);
@@ -164,13 +161,34 @@ export default function AttendanceScreen() {
           </AppCard>
 
           {/* Subject-Wise Attendance */}
-          <SectionHeader title="Subjects" />
+          <SectionHeader
+            title="Subjects"
+            actionLabel="+ Additional Class"
+            onActionPress={() => {
+              setAdditionalSuccessMessage(null);
+              setSpecialVisible(true);
+            }}
+          />
+          {additionalSuccessMessage ? (
+            <View
+              style={{
+                backgroundColor: colors.successSoft,
+                borderColor: colors.success,
+                borderWidth: 1,
+                borderRadius: radius.md,
+                padding: spacing.sm,
+              }}
+            >
+              <Text style={{ color: colors.success, fontSize: typography.size.xs, fontWeight: typography.weight.semibold }}>
+                {additionalSuccessMessage}
+              </Text>
+            </View>
+          ) : null}
           {subjectStats.map((stats) => (
             <SubjectAttendanceCard
               key={stats.subject.id}
               stats={stats}
               targetPercentage={targetPercentage}
-              onUpdateInitial={updateSubjectInitialAttendance}
             />
           ))}
 
@@ -187,15 +205,10 @@ export default function AttendanceScreen() {
         </>
       ) : (
         <>
-          <SectionHeader
-            title="Schedule & Breaks"
-            actionLabel="Timetable Settings"
-            onActionPress={() => setSettingsVisible(true)}
-          />
+          <SectionHeader title="Weekly Timetable" />
           <TimetableGrid
             subjects={subjects}
             slots={timetableSlots}
-            config={timetableConfig}
             onAddPeriod={openAddModal}
             onEditPeriod={openEditModal}
             onDeletePeriod={deleteTimetableSlot}
@@ -214,11 +227,20 @@ export default function AttendanceScreen() {
         onSave={handleSaveSlot}
       />
 
-      <TimetableSettingsModal
-        visible={settingsVisible}
-        config={timetableConfig}
-        onClose={() => setSettingsVisible(false)}
-        onSave={updateTimetableConfig}
+      <SpecialClassModal
+        visible={specialVisible}
+        subjects={subjects}
+        onClose={() => setSpecialVisible(false)}
+        onSave={async (subjectId, count) => {
+          const res = await addAdditionalClasses(subjectId, count);
+          if (res.ok) {
+            const sub = subjects.find((s) => s.id === subjectId);
+            setAdditionalSuccessMessage(
+              `Added ${count} additional ${count === 1 ? 'class' : 'classes'} to ${sub ? sub.code : 'subject'}.`
+            );
+          }
+          return res;
+        }}
       />
     </ScreenContainer>
   );

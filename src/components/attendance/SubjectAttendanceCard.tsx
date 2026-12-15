@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import React from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 import { AppCard, ProgressBar, StatusBadge, SubjectChip } from '@/components/ui';
 import { radius, spacing, typography, useTheme } from '@/theme';
 import { SubjectAttendanceStats } from '@/types/attendance';
@@ -7,18 +7,13 @@ import { SubjectAttendanceStats } from '@/types/attendance';
 export interface SubjectAttendanceCardProps {
   stats: SubjectAttendanceStats;
   targetPercentage: number;
-  onUpdateInitial: (subjectId: string, attended: number, conducted: number) => void;
 }
 
 export function SubjectAttendanceCard({
   stats,
   targetPercentage,
-  onUpdateInitial,
 }: SubjectAttendanceCardProps) {
   const { colors } = useTheme();
-  const [editingInitial, setEditingInitial] = useState(false);
-  const [attendedInput, setAttendedInput] = useState(String(stats.subject.initialAttended));
-  const [conductedInput, setConductedInput] = useState(String(stats.subject.initialConducted));
 
   const { subject, attended, conducted, percentage, isAboveTarget, safeBunks, classesNeeded } =
     stats;
@@ -31,12 +26,7 @@ export function SubjectAttendanceCard({
   const badgeVariant =
     percentage === null ? 'neutral' : isAboveTarget ? 'success' : 'error';
 
-  const handleSaveInitial = () => {
-    const parsedAttended = Math.max(0, parseInt(attendedInput, 10) || 0);
-    const parsedConducted = Math.max(parsedAttended, parseInt(conductedInput, 10) || 0);
-    onUpdateInitial(subject.id, parsedAttended, parsedConducted);
-    setEditingInitial(false);
-  };
+
 
   return (
     <AppCard style={styles.card}>
@@ -76,60 +66,7 @@ export function SubjectAttendanceCard({
         </Text>
       </View>
 
-      <Pressable
-        onPress={() => {
-          setAttendedInput(String(subject.initialAttended));
-          setConductedInput(String(subject.initialConducted));
-          setEditingInitial((prev) => !prev);
-        }}
-        hitSlop={6}
-      >
-        <Text style={[styles.editLink, { color: colors.primary }]}>
-          {editingInitial
-            ? 'Cancel'
-            : `Initial baseline: ${subject.initialAttended}/${subject.initialConducted} (Edit)`}
-        </Text>
-      </Pressable>
 
-      {editingInitial ? (
-        <View style={[styles.initialBox, { borderColor: colors.border, backgroundColor: colors.background }]}>
-          <Text style={[styles.initialTitle, { color: colors.text }]}>
-            Mid-Semester Baseline
-          </Text>
-          <View style={styles.inputRow}>
-            <View style={styles.inputGroup}>
-              <Text style={[styles.inputLabel, { color: colors.textMuted }]}>Attended</Text>
-              <TextInput
-                value={attendedInput}
-                onChangeText={setAttendedInput}
-                keyboardType="number-pad"
-                style={[
-                  styles.input,
-                  { color: colors.text, borderColor: colors.border, backgroundColor: colors.surface },
-                ]}
-              />
-            </View>
-            <View style={styles.inputGroup}>
-              <Text style={[styles.inputLabel, { color: colors.textMuted }]}>Conducted</Text>
-              <TextInput
-                value={conductedInput}
-                onChangeText={setConductedInput}
-                keyboardType="number-pad"
-                style={[
-                  styles.input,
-                  { color: colors.text, borderColor: colors.border, backgroundColor: colors.surface },
-                ]}
-              />
-            </View>
-            <Pressable
-              onPress={handleSaveInitial}
-              style={[styles.saveBtn, { backgroundColor: colors.primary }]}
-            >
-              <Text style={[styles.saveBtnText, { color: colors.textInverse }]}>Save</Text>
-            </Pressable>
-          </View>
-        </View>
-      ) : null}
     </AppCard>
   );
 }

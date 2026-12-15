@@ -235,7 +235,7 @@ export default function CalendarScreen() {
               >
                 <View style={styles.rowBetween}>
                   <Text style={[styles.itemSub, { color: colors.textMuted }]}>
-                    P{slot.periodNumber} • {PERIOD_TIME_RANGES[slot.periodNumber]}
+                    Period {slot.periodNumber} (P{slot.periodNumber})
                   </Text>
                   <StatusBadge
                     label={rec ? rec.status.toUpperCase() : 'SCHEDULED'}

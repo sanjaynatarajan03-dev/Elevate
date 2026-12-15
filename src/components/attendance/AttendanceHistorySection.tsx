@@ -41,7 +41,7 @@ export interface AttendanceHistorySectionProps {
     status: AttendanceStatus;
     isExtraClass?: boolean;
     specialClassId?: string;
-  }) => void;
+  }) => Promise<{ ok: boolean; error?: string }> | void;
 }
 
 const STATUS_ACTIONS: { key: AttendanceStatus; label: string }[] = [
@@ -63,6 +63,15 @@ export function AttendanceHistorySection({
   const [selectedDate, setSelectedDate] = useState<Date>(() => new Date());
   const [pickerVisible, setPickerVisible] = useState(false);
   const [pickerYear, setPickerYear] = useState(() => selectedDate.getFullYear());
+  const [saveError, setSaveError] = useState<string | null>(null);
+
+  const handleMark = async (params: Parameters<AttendanceHistorySectionProps['onMarkAttendance']>[0]) => {
+    setSaveError(null);
+    const res = await onMarkAttendance(params);
+    if (res && !res.ok) {
+      setSaveError(res.error ?? 'Failed to save attendance. Please try again.');
+    }
+  };
   const [pickerMonth, setPickerMonth] = useState(() => selectedDate.getMonth());
 
   const pickerCells = useMemo(
@@ -172,6 +181,12 @@ export function AttendanceHistorySection({
         </Pressable>
       </AppCard>
 
+      {saveError ? (
+        <View style={{ backgroundColor: colors.errorSoft, borderRadius: 10, padding: 10, borderWidth: 1, borderColor: colors.error }}>
+          <Text style={{ color: colors.error, fontSize: 13, fontWeight: '600' }}>{saveError}</Text>
+        </View>
+      ) : null}
+
       {scheduledSlots.length === 0 && daySpecialClasses.length === 0 ? (
         <AppCard>
           <EmptyState
@@ -198,7 +213,7 @@ export function AttendanceHistorySection({
                 <View style={styles.slotHeader}>
                   <View style={styles.slotInfo}>
                     <Text style={[styles.slotPeriod, { color: colors.primary }]}>
-                      Special Class • P{sc.periodNumber} • {sc.startTime} - {sc.endTime}
+                      Additional Class • P{sc.periodNumber}
                     </Text>
                     <Text style={[styles.slotSubject, { color: colors.text }]}>
                       {subject ? `${subject.code} — ${subject.name}` : 'Special Session'}
@@ -250,7 +265,7 @@ export function AttendanceHistorySection({
                       <Pressable
                         key={action.key}
                         onPress={() =>
-                          onMarkAttendance({
+                          handleMark({
                             date: dateKey,
                             slotId: `sc-${sc.id}`,
                             subjectId: sc.subjectId ?? '',
@@ -287,7 +302,7 @@ export function AttendanceHistorySection({
           {scheduledSlots.map((slot) => {
           const subject = getSubject(slot.subjectId);
           const record = attendanceRecords.find(
-            (r) => r.date === dateKey && r.slotId === slot.id
+            (r) => r.date === dateKey && r.periodNumber === slot.periodNumber
           );
 
           return (
@@ -295,7 +310,7 @@ export function AttendanceHistorySection({
               <View style={styles.slotHeader}>
                 <View style={styles.slotInfo}>
                   <Text style={[styles.slotPeriod, { color: colors.textMuted }]}>
-                    P{slot.periodNumber} • {PERIOD_TIME_RANGES[slot.periodNumber]}
+                    Period {slot.periodNumber} (P{slot.periodNumber})
                   </Text>
                   <Text style={[styles.slotSubject, { color: colors.text }]}>
                     {subject ? `${subject.code} — ${subject.name}` : 'Unknown Subject'}
@@ -349,7 +364,7 @@ export function AttendanceHistorySection({
                     <Pressable
                       key={action.key}
                       onPress={() =>
-                        onMarkAttendance({
+                        handleMark({
                           date: dateKey,
                           slotId: slot.id,
                           subjectId: slot.subjectId,
