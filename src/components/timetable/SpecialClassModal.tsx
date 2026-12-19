@@ -12,11 +12,17 @@ import { PrimaryButton, SecondaryButton } from '@/components/ui';
 import { radius, spacing, typography, useTheme } from '@/theme';
 import { Subject } from '@/types/attendance';
 
+export type AdditionalClassStatus = 'present' | 'absent';
+
 export interface SpecialClassModalProps {
   visible: boolean;
   subjects: Subject[];
   onClose: () => void;
-  onSave: (subjectId: string, count: number) => Promise<{ ok: boolean; error?: string }>;
+  onSave: (
+    subjectId: string,
+    count: number,
+    status: AdditionalClassStatus
+  ) => Promise<{ ok: boolean; error?: string }>;
 }
 
 export function SpecialClassModal({
@@ -28,6 +34,7 @@ export function SpecialClassModal({
   const { colors } = useTheme();
   const [subjectId, setSubjectId] = useState<string>(subjects[0]?.id ?? '');
   const [countInput, setCountInput] = useState('1');
+  const [status, setStatus] = useState<AdditionalClassStatus>('present');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -35,6 +42,7 @@ export function SpecialClassModal({
     if (visible) {
       setSubjectId(subjects[0]?.id ?? '');
       setCountInput('1');
+      setStatus('present');
       setSubmitting(false);
       setError(null);
     }
@@ -61,7 +69,7 @@ export function SpecialClassModal({
 
     setSubmitting(true);
     setError(null);
-    const result = await onSave(subjectId, parsed);
+    const result = await onSave(subjectId, parsed, status);
     setSubmitting(false);
 
     if (!result.ok) {
@@ -125,6 +133,43 @@ export function SpecialClassModal({
                 { color: colors.text, backgroundColor: colors.background, borderColor: colors.border },
               ]}
             />
+
+            <Text style={[styles.label, { color: colors.textMuted }]}>
+              Attendance Status
+            </Text>
+            <View
+              style={[
+                styles.segmentedControl,
+                { backgroundColor: colors.background, borderColor: colors.border },
+              ]}
+            >
+              {(['present', 'absent'] as const).map((option) => {
+                const selected = status === option;
+                return (
+                  <Pressable
+                    key={option}
+                    onPress={() => setStatus(option)}
+                    disabled={submitting}
+                    style={[
+                      styles.segmentBtn,
+                      selected && {
+                        backgroundColor: colors.primarySoft,
+                        borderColor: colors.primary,
+                      },
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.segmentText,
+                        { color: selected ? colors.primary : colors.textMuted },
+                      ]}
+                    >
+                      {option === 'present' ? 'Present' : 'Absent'}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
 
             {error ? (
               <Text style={[styles.errorText, { color: colors.error }]}>{error}</Text>
@@ -197,6 +242,25 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     fontSize: typography.size.sm,
+  },
+  segmentedControl: {
+    flexDirection: 'row',
+    borderRadius: radius.md,
+    borderWidth: 1,
+    padding: 4,
+    gap: 4,
+  },
+  segmentBtn: {
+    flex: 1,
+    borderRadius: radius.sm,
+    borderWidth: 1,
+    borderColor: 'transparent',
+    paddingVertical: spacing.sm,
+    alignItems: 'center',
+  },
+  segmentText: {
+    fontSize: typography.size.sm,
+    fontWeight: typography.weight.semibold,
   },
   errorText: {
     fontSize: typography.size.xs,

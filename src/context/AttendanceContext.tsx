@@ -82,7 +82,8 @@ interface AttendanceContextValue {
   deleteSpecialClass: (id: string) => void;
   addAdditionalClasses: (
     subjectId: string,
-    count: number
+    count: number,
+    status: 'present' | 'absent'
   ) => Promise<{ ok: boolean; error?: string }>;
   updateSubjectInitialAttendance: (
     subjectId: string,
@@ -235,7 +236,8 @@ export function AttendanceProvider({ children }: { children: React.ReactNode }) 
 
   const addAdditionalClasses: AttendanceContextValue['addAdditionalClasses'] = async (
     subjectId,
-    count
+    count,
+    status
   ) => {
     if (!Number.isInteger(count) || count <= 0) {
       return { ok: false, error: 'Enter a valid positive whole number of classes.' };
@@ -247,7 +249,8 @@ export function AttendanceProvider({ children }: { children: React.ReactNode }) 
     }
 
     const nextConducted = target.initialConducted + count;
-    const nextAttended = target.initialAttended + count;
+    const nextAttended =
+      status === 'present' ? target.initialAttended + count : target.initialAttended;
 
     if (isConfigured && user) {
       const res = await upsertSubjectInitials(user.id, subjectId, nextAttended, nextConducted);

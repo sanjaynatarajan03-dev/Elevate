@@ -231,12 +231,12 @@ export default function AttendanceScreen() {
         visible={specialVisible}
         subjects={subjects}
         onClose={() => setSpecialVisible(false)}
-        onSave={async (subjectId, count) => {
-          const res = await addAdditionalClasses(subjectId, count);
+        onSave={async (subjectId, count, status) => {
+          const res = await addAdditionalClasses(subjectId, count, status);
           if (res.ok) {
             const sub = subjects.find((s) => s.id === subjectId);
             setAdditionalSuccessMessage(
-              `Added ${count} additional ${count === 1 ? 'class' : 'classes'} to ${sub ? sub.code : 'subject'}.`
+              `Added ${count} additional ${count === 1 ? 'class' : 'classes'} (${status === 'present' ? 'Present' : 'Absent'}) to ${sub ? sub.code : 'subject'}.`
             );
           }
           return res;
