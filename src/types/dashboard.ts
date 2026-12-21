@@ -1,10 +1,9 @@
-export type PeriodStatus = 'completed' | 'current' | 'upcoming';
+export type PeriodStatus = 'present' | 'absent' | 'cancelled' | 'not_marked';
 
 export interface TimetablePeriod {
   id: string;
   periodNumber: number;
   subjectName: string;
-  timeRange: string;
   classroom?: string;
   status: PeriodStatus;
 }

@@ -1,5 +1,6 @@
-import React from 'react';
-import { StyleSheet, View, ViewStyle } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { Animated, StyleSheet, View, ViewStyle } from 'react-native';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { radius, useTheme } from '@/theme';
 
 export interface ProgressBarProps {
@@ -16,7 +17,26 @@ export function ProgressBar({
   style,
 }: ProgressBarProps) {
   const { colors } = useTheme();
+  const reducedMotion = useReducedMotion();
   const clamped = Math.max(0, Math.min(1, progress));
+  const animatedProgress = useRef(new Animated.Value(clamped)).current;
+
+  useEffect(() => {
+    if (reducedMotion) {
+      animatedProgress.setValue(clamped);
+      return;
+    }
+    Animated.timing(animatedProgress, {
+      toValue: clamped,
+      duration: 320,
+      useNativeDriver: false,
+    }).start();
+  }, [clamped, animatedProgress, reducedMotion]);
+
+  const widthInterpolated = animatedProgress.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['0%', '100%'],
+  });
 
   return (
     <View
@@ -30,11 +50,11 @@ export function ProgressBar({
         style,
       ]}
     >
-      <View
+      <Animated.View
         style={[
           styles.fill,
           {
-            width: `${Math.round(clamped * 100)}%`,
+            width: widthInterpolated,
             height,
             backgroundColor: color ?? colors.primary,
             borderRadius: radius.full,

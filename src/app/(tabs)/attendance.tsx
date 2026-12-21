@@ -59,7 +59,6 @@ export default function AttendanceScreen() {
     weekday: Weekday;
     periodNumber: PeriodNumber;
     subjectId: string;
-    classroom?: string;
   }) => {
     if (data.id) {
       return updateTimetableSlot({
@@ -67,14 +66,12 @@ export default function AttendanceScreen() {
         weekday: data.weekday,
         periodNumber: data.periodNumber,
         subjectId: data.subjectId,
-        classroom: data.classroom,
       });
     }
     return addTimetableSlot({
       weekday: data.weekday,
       periodNumber: data.periodNumber,
       subjectId: data.subjectId,
-      classroom: data.classroom,
     });
   };
 
@@ -204,17 +201,14 @@ export default function AttendanceScreen() {
           />
         </>
       ) : (
-        <>
-          <SectionHeader title="Weekly Timetable" />
-          <TimetableGrid
-            subjects={subjects}
-            slots={timetableSlots}
-            onAddPeriod={openAddModal}
-            onEditPeriod={openEditModal}
-            onDeletePeriod={deleteTimetableSlot}
-            onCopyWeekdayToSaturday={copyWeekdayToSaturday}
-          />
-        </>
+        <TimetableGrid
+          subjects={subjects}
+          slots={timetableSlots}
+          onAddPeriod={openAddModal}
+          onEditPeriod={openEditModal}
+          onDeletePeriod={deleteTimetableSlot}
+          onCopyWeekdayToSaturday={copyWeekdayToSaturday}
+        />
       )}
 
       <TimetableSlotModal

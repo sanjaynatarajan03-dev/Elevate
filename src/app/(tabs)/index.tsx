@@ -23,7 +23,6 @@ import { TimetablePeriod } from '@/types/dashboard';
 import {
   formatDateKey,
   getWeekdayFromDate,
-  PERIOD_TIME_RANGES,
 } from '@/utils/attendanceCalculations';
 
 export default function HomeScreen() {
@@ -61,16 +60,16 @@ export default function HomeScreen() {
         );
 
         const status =
-          record?.status === 'present' || record?.status === 'absent'
-            ? 'completed'
-            : 'upcoming';
+          record?.status === 'present' ||
+          record?.status === 'absent' ||
+          record?.status === 'cancelled'
+            ? record.status
+            : 'not_marked';
 
         return {
           id: slot.id,
           periodNumber: slot.periodNumber,
           subjectName: subject ? subject.name : 'Unknown Subject',
-          timeRange: PERIOD_TIME_RANGES[slot.periodNumber],
-          classroom: slot.classroom,
           status,
         };
       });

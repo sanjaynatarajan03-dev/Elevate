@@ -30,8 +30,7 @@ export interface TimetableSlotModalProps {
     weekday: Weekday;
     periodNumber: PeriodNumber;
     subjectId: string;
-    classroom?: string;
-  }) => { ok: boolean; error?: string };
+  }) => Promise<{ ok: boolean; error?: string }> | { ok: boolean; error?: string };
 }
 
 export function TimetableSlotModal({
@@ -47,7 +46,7 @@ export function TimetableSlotModal({
   const [weekday, setWeekday] = useState<Weekday>(initialWeekday);
   const [periodNumber, setPeriodNumber] = useState<PeriodNumber>(initialPeriod);
   const [subjectId, setSubjectId] = useState<string>(subjects[0]?.id ?? '');
-  const [classroom, setClassroom] = useState<string>('');
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -56,29 +55,31 @@ export function TimetableSlotModal({
         setWeekday(editingSlot.weekday);
         setPeriodNumber(editingSlot.periodNumber);
         setSubjectId(editingSlot.subjectId);
-        setClassroom(editingSlot.classroom ?? '');
       } else {
         setWeekday(initialWeekday);
         setPeriodNumber(initialPeriod);
         setSubjectId(subjects[0]?.id ?? '');
-        setClassroom('');
       }
+      setSubmitting(false);
       setError(null);
     }
   }, [visible, editingSlot, initialWeekday, initialPeriod, subjects]);
 
-  const handleSave = () => {
+  const handleSave = async () => {
+    if (submitting) return;
     if (!subjectId) {
       setError('Please select a subject.');
       return;
     }
-    const result = onSave({
+    setSubmitting(true);
+    setError(null);
+    const result = await onSave({
       id: editingSlot?.id,
       weekday,
       periodNumber,
       subjectId,
-      classroom: classroom.trim() || undefined,
     });
+    setSubmitting(false);
     if (!result.ok) {
       setError(result.error ?? 'Could not save timetable period.');
       return;
@@ -175,23 +176,6 @@ export function TimetableSlotModal({
                 </Pressable>
               ))}
             </View>
-
-            {/* Classroom */}
-            <Text style={[styles.label, { color: colors.textMuted }]}>Classroom (Optional)</Text>
-            <TextInput
-              value={classroom}
-              onChangeText={setClassroom}
-              placeholder="e.g., Room B-204"
-              placeholderTextColor={colors.textMuted}
-              style={[
-                styles.input,
-                {
-                  color: colors.text,
-                  backgroundColor: colors.background,
-                  borderColor: colors.border,
-                },
-              ]}
-            />
 
             {error ? (
               <Text style={[styles.errorText, { color: colors.error }]}>{error}</Text>

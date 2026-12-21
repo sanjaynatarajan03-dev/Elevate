@@ -61,6 +61,34 @@ export async function createTimetablePeriod(
   });
 }
 
+export async function updateTimetablePeriod(
+  userId: string,
+  slot: WeeklyTimetableSlot
+): Promise<ServiceResult<WeeklyTimetableSlot>> {
+  if (!supabase) return errResult('Supabase is not configured.');
+  const { data, error } = await supabase
+    .from('timetable_periods')
+    .update({
+      subject_id: slot.subjectId,
+      weekday: slot.weekday,
+      period_number: slot.periodNumber,
+      classroom: slot.classroom ?? null,
+    })
+    .eq('id', slot.id)
+    .eq('user_id', userId)
+    .select('id, weekday, period_number, subject_id, classroom')
+    .single();
+
+  if (error || !data) return errResult(error?.message ?? 'Failed to update period.');
+  return okResult({
+    id: data.id,
+    weekday: data.weekday as Weekday,
+    periodNumber: data.period_number as PeriodNumber,
+    subjectId: data.subject_id,
+    classroom: data.classroom ?? undefined,
+  });
+}
+
 export async function deleteTimetablePeriod(
   userId: string,
   slotId: string

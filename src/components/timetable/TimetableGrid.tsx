@@ -155,11 +155,6 @@ export function TimetableGrid({
                       <Text style={[styles.subjectTitle, { color: colors.text }]} numberOfLines={1}>
                         {subject.code} • {subject.name}
                       </Text>
-                      {slot.classroom ? (
-                        <Text style={[styles.roomText, { color: colors.textMuted }]}>
-                          {slot.classroom}
-                        </Text>
-                      ) : null}
                     </View>
                     <View style={styles.slotActions}>
                       <Pressable

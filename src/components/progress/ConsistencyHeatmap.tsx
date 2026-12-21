@@ -16,9 +16,9 @@ export function ConsistencyHeatmap({ days }: ConsistencyHeatmapProps) {
 
   const getCellColor = (intensity: HeatmapDay['intensity']): string => {
     if (intensity === 0) return colors.border;
-    if (intensity === 1) return isDark ? '#1E3A8A' : '#DBEAFE';
-    if (intensity === 2) return isDark ? '#1D4ED8' : '#93C5FD';
-    if (intensity === 3) return isDark ? '#2563EB' : '#3B82F6';
+    if (intensity === 1) return isDark ? '#12363B' : '#CCF0F2';
+    if (intensity === 2) return isDark ? '#146E73' : '#7AD3D8';
+    if (intensity === 3) return isDark ? '#14A99E' : '#16B8AD';
     return colors.primary;
   };
 

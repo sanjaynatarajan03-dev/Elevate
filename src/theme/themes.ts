@@ -3,11 +3,15 @@ export interface ThemeColors {
   primarySoft: string;
   secondary: string;
   secondarySoft: string;
+  accent: string;
   background: string;
+  backgroundSecondary: string;
   surface: string;
   surfaceElevated: string;
+  inputBackground: string;
   border: string;
   text: string;
+  textSecondary: string;
   textMuted: string;
   textInverse: string;
   success: string;
@@ -22,16 +26,20 @@ export interface ThemeColors {
 }
 
 export const lightTheme: ThemeColors = {
-  primary: '#2563EB',
-  primarySoft: '#EFF6FF',
-  secondary: '#4F46E5',
-  secondarySoft: '#EEF2FF',
-  background: '#F8FAFC',
+  primary: '#087F8C',
+  primarySoft: '#E2F4F5',
+  secondary: '#0C9F9A',
+  secondarySoft: '#E4F7F6',
+  accent: '#16B8AD',
+  background: '#F4FAFA',
+  backgroundSecondary: '#EAF3F3',
   surface: '#FFFFFF',
-  surfaceElevated: '#FFFFFF',
-  border: '#E2E8F0',
-  text: '#0F172A',
-  textMuted: '#64748B',
+  surfaceElevated: '#F8FCFC',
+  inputBackground: '#F0F6F6',
+  border: '#DCE9E9',
+  text: '#17343B',
+  textSecondary: '#587078',
+  textMuted: '#84979D',
   textInverse: '#FFFFFF',
   success: '#16A34A',
   successSoft: '#DCFCE7',
@@ -40,29 +48,33 @@ export const lightTheme: ThemeColors = {
   error: '#DC2626',
   errorSoft: '#FEE2E2',
   tabBar: '#FFFFFF',
-  tabBarBorder: '#E2E8F0',
-  tabInactive: '#94A3B8',
+  tabBarBorder: '#DCE9E9',
+  tabInactive: '#84979D',
 };
 
 export const darkTheme: ThemeColors = {
-  primary: '#3B82F6',
-  primarySoft: '#1E3A8A',
-  secondary: '#6366F1',
-  secondarySoft: '#312E81',
-  background: '#0B1120',
-  surface: '#111827',
-  surfaceElevated: '#1E293B',
-  border: '#1F2937',
-  text: '#F8FAFC',
-  textMuted: '#94A3B8',
-  textInverse: '#FFFFFF',
+  primary: '#20C7B7',
+  primarySoft: '#12363B',
+  secondary: '#14A99E',
+  secondarySoft: '#102F34',
+  accent: '#75E5DC',
+  background: '#0B1220',
+  backgroundSecondary: '#101A28',
+  surface: '#151F2E',
+  surfaceElevated: '#1C2939',
+  inputBackground: '#111D2B',
+  border: '#263746',
+  text: '#F0F7F8',
+  textSecondary: '#9BAEB6',
+  textMuted: '#70848D',
+  textInverse: '#0B1220',
   success: '#22C55E',
   successSoft: '#14532D',
   warning: '#F59E0B',
   warningSoft: '#78350F',
   error: '#EF4444',
   errorSoft: '#7F1D1D',
-  tabBar: '#111827',
-  tabBarBorder: '#1F2937',
-  tabInactive: '#64748B',
+  tabBar: '#151F2E',
+  tabBarBorder: '#263746',
+  tabInactive: '#70848D',
 };

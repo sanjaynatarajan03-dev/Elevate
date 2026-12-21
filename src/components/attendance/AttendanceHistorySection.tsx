@@ -218,11 +218,6 @@ export function AttendanceHistorySection({
                     <Text style={[styles.slotSubject, { color: colors.text }]}>
                       {subject ? `${subject.code} — ${subject.name}` : 'Special Session'}
                     </Text>
-                    {sc.classroom ? (
-                      <Text style={[styles.slotRoom, { color: colors.textMuted }]}>
-                        {sc.classroom}
-                      </Text>
-                    ) : null}
                   </View>
                   <StatusBadge
                     label={
@@ -315,11 +310,6 @@ export function AttendanceHistorySection({
                   <Text style={[styles.slotSubject, { color: colors.text }]}>
                     {subject ? `${subject.code} — ${subject.name}` : 'Unknown Subject'}
                   </Text>
-                  {slot.classroom ? (
-                    <Text style={[styles.slotRoom, { color: colors.textMuted }]}>
-                      {slot.classroom}
-                    </Text>
-                  ) : null}
                 </View>
 
                 {record ? (

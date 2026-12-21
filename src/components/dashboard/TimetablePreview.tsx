@@ -16,9 +16,10 @@ export interface TimetablePreviewProps {
 }
 
 const STATUS_MAP: Record<PeriodStatus, { label: string; variant: StatusVariant }> = {
-  completed: { label: 'Completed', variant: 'success' },
-  current: { label: 'In Progress', variant: 'primary' },
-  upcoming: { label: 'Upcoming', variant: 'neutral' },
+  present: { label: 'Present', variant: 'success' },
+  absent: { label: 'Absent', variant: 'error' },
+  cancelled: { label: 'Cancelled', variant: 'warning' },
+  not_marked: { label: 'Not Marked', variant: 'neutral' },
 };
 
 export function TimetablePreview({ periods, onViewTimetable }: TimetablePreviewProps) {
@@ -44,37 +45,20 @@ export function TimetablePreview({ periods, onViewTimetable }: TimetablePreviewP
         <AppCard style={styles.listCard}>
           {periods.map((period, index) => {
             const statusInfo = STATUS_MAP[period.status];
-            const isCurrent = period.status === 'current';
 
             return (
               <React.Fragment key={period.id}>
-                <View
-                  style={[
-                    styles.periodRow,
-                    isCurrent && {
-                      backgroundColor: colors.primarySoft,
-                      marginHorizontal: -spacing.sm,
-                      paddingHorizontal: spacing.sm,
-                      paddingVertical: spacing.sm,
-                      borderRadius: radius.md,
-                    },
-                  ]}
-                >
+                <View style={styles.periodRow}>
                   <View
                     style={[
                       styles.periodBadge,
                       {
-                        backgroundColor: isCurrent ? colors.primary : colors.background,
-                        borderColor: isCurrent ? colors.primary : colors.border,
+                        backgroundColor: colors.background,
+                        borderColor: colors.border,
                       },
                     ]}
                   >
-                    <Text
-                      style={[
-                        styles.periodNumber,
-                        { color: isCurrent ? colors.textInverse : colors.textMuted },
-                      ]}
-                    >
+                    <Text style={[styles.periodNumber, { color: colors.textMuted }]}>
                       P{period.periodNumber}
                     </Text>
                   </View>
@@ -82,10 +66,6 @@ export function TimetablePreview({ periods, onViewTimetable }: TimetablePreviewP
                   <View style={styles.periodInfo}>
                     <Text style={[styles.subjectName, { color: colors.text }]} numberOfLines={1}>
                       {period.subjectName}
-                    </Text>
-                    <Text style={[styles.metaText, { color: colors.textMuted }]} numberOfLines={1}>
-                      {period.timeRange}
-                      {period.classroom ? ` • ${period.classroom}` : ''}
                     </Text>
                   </View>
 

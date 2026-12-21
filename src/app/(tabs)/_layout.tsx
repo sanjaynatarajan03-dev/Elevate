@@ -41,12 +41,10 @@ export default function TabsLayout() {
           elevation.md,
           {
             bottom: bottomOffset,
-            borderColor: isDark
-              ? 'rgba(255, 255, 255, 0.14)'
-              : 'rgba(15, 23, 42, 0.08)',
+            borderColor: colors.tabBarBorder,
             backgroundColor: isDark
-              ? 'rgba(17, 24, 39, 0.72)'
-              : 'rgba(255, 255, 255, 0.72)',
+              ? 'rgba(21, 31, 46, 0.82)'
+              : 'rgba(255, 255, 255, 0.82)',
           },
         ],
         tabBarBackground: () => (

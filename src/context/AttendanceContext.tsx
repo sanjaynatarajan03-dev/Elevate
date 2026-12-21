@@ -19,6 +19,7 @@ import {
   createTimetablePeriod,
   deleteSpecialClassRecord,
   deleteTimetablePeriod,
+  updateTimetablePeriod,
   fetchSaturdayDecisions,
   fetchSpecialClasses,
   fetchTimetable,
@@ -91,7 +92,7 @@ interface AttendanceContextValue {
     initialConducted: number
   ) => void;
   addTimetableSlot: (slot: Omit<WeeklyTimetableSlot, 'id'>) => { ok: boolean; error?: string };
-  updateTimetableSlot: (slot: WeeklyTimetableSlot) => { ok: boolean; error?: string };
+  updateTimetableSlot: (slot: WeeklyTimetableSlot) => Promise<{ ok: boolean; error?: string }>;
   deleteTimetableSlot: (slotId: string) => void;
   setTargetPercentage: (value: number) => void;
   addSubject: (subject: { code: string; name: string }) => void;
@@ -316,7 +317,7 @@ export function AttendanceProvider({ children }: { children: React.ReactNode }) 
     return { ok: true };
   };
 
-  const updateTimetableSlot: AttendanceContextValue['updateTimetableSlot'] = (slot) => {
+  const updateTimetableSlot: AttendanceContextValue['updateTimetableSlot'] = async (slot) => {
     const duplicate = timetableSlots.some(
       (s) =>
         s.id !== slot.id &&
@@ -329,6 +330,16 @@ export function AttendanceProvider({ children }: { children: React.ReactNode }) 
         error: `Period P${slot.periodNumber} on ${slot.weekday} is already occupied.`,
       };
     }
+
+    if (isConfigured && user) {
+      const res = await updateTimetablePeriod(user.id, slot);
+      if (res.error || !res.data) {
+        return { ok: false, error: res.error ?? 'Failed to update timetable period.' };
+      }
+      setTimetableSlots((prev) => prev.map((s) => (s.id === slot.id ? res.data! : s)));
+      return { ok: true };
+    }
+
     setTimetableSlots((prev) => prev.map((s) => (s.id === slot.id ? slot : s)));
     return { ok: true };
   };

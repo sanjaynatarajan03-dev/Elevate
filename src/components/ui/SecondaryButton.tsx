@@ -1,5 +1,6 @@
-import React from 'react';
-import { Pressable, StyleSheet, Text, ViewStyle } from 'react-native';
+import React, { useRef } from 'react';
+import { Animated, Pressable, StyleSheet, Text, ViewStyle } from 'react-native';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { radius, spacing, typography, useTheme } from '@/theme';
 
 export interface SecondaryButtonProps {
@@ -16,24 +17,49 @@ export function SecondaryButton({
   style,
 }: SecondaryButtonProps) {
   const { colors } = useTheme();
+  const reducedMotion = useReducedMotion();
+  const scale = useRef(new Animated.Value(1)).current;
+
+  const handlePressIn = () => {
+    if (disabled || reducedMotion) return;
+    Animated.spring(scale, {
+      toValue: 0.97,
+      useNativeDriver: true,
+      speed: 50,
+      bounciness: 4,
+    }).start();
+  };
+
+  const handlePressOut = () => {
+    if (reducedMotion) return;
+    Animated.spring(scale, {
+      toValue: 1,
+      useNativeDriver: true,
+      speed: 50,
+      bounciness: 4,
+    }).start();
+  };
 
   return (
-    <Pressable
-      onPress={onPress}
-      disabled={disabled}
-      style={({ pressed }) => [
-        styles.button,
-        {
-          backgroundColor: colors.surface,
-          borderColor: colors.border,
-        },
-        disabled && styles.disabled,
-        pressed && !disabled && { opacity: 0.8 },
-        style,
-      ]}
-    >
-      <Text style={[styles.label, { color: colors.text }]}>{title}</Text>
-    </Pressable>
+    <Animated.View style={[{ transform: [{ scale }] }, style]}>
+      <Pressable
+        onPress={onPress}
+        onPressIn={handlePressIn}
+        onPressOut={handlePressOut}
+        disabled={disabled}
+        style={({ pressed }) => [
+          styles.button,
+          {
+            backgroundColor: colors.surface,
+            borderColor: colors.border,
+          },
+          disabled && styles.disabled,
+          pressed && !disabled && { opacity: 0.85 },
+        ]}
+      >
+        <Text style={[styles.label, { color: colors.text }]}>{title}</Text>
+      </Pressable>
+    </Animated.View>
   );
 }
 
